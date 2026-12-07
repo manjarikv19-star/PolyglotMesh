@@ -1,4 +1,3 @@
-
 package com.project.polyglotmesh;
 
 import org.graalvm.polyglot.Context;
@@ -15,10 +14,7 @@ public class PolyglotJavaScriptTest {
                     "'Hello from PolyglotMesh!'"
             );
 
-            System.out.println("JavaScript Output: " + result.asString());
-
-        } catch (Exception e) {
-            System.out.println("Execution Error: " + e.getMessage());
+            System.out.println("JavaScript Output: " + result);
         }
     }
 }
