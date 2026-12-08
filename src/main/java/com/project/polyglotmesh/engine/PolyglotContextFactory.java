@@ -18,37 +18,25 @@ public final class PolyglotContextFactory {
             String languageId,
             OutputStream outputStream) {
 
-        return Context.newBuilder(languageId)
-
-                // Disable unrestricted access
+        Context.Builder builder = Context.newBuilder(languageId)
                 .allowAllAccess(false)
-
-                // Restrict access to Java host objects
                 .allowHostAccess(HostAccess.NONE)
-
-                // Prevent Java class lookup
                 .allowHostClassLookup(className -> false)
-
-                // Allow Python to access explicitly shared polyglot bindings
-                .allowPolyglotAccess(
-                        PolyglotAccess.newBuilder()
-                                .allowBindingsAccess("python")
-                                .build()
-                )
-
-                // Restrict filesystem and network access
                 .allowIO(IOAccess.NONE)
-
-                // Prevent thread and process creation
                 .allowCreateThread(false)
                 .allowCreateProcess(false)
-
-                // Disable native access
                 .allowNativeAccess(false)
+                .out(outputStream);
 
-                // Capture program output
-                .out(outputStream)
+        // Enable Python polyglot bindings only for Python contexts.
+        if ("python".equals(languageId)) {
+            builder.allowPolyglotAccess(
+                    PolyglotAccess.newBuilder()
+                            .allowBindingsAccess("python")
+                            .build()
+            );
+        }
 
-                .build();
+        return builder.build();
     }
 }

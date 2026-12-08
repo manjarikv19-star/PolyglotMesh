@@ -3,6 +3,7 @@ package com.project.polyglotmesh;
 
 import com.project.polyglotmesh.engine.PolyglotContextFactory;
 import org.graalvm.polyglot.Context;
+import org.graalvm.polyglot.Value;
 import org.graalvm.polyglot.proxy.ProxyHashMap;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,9 @@ class JavaPythonInteropTest {
 
         sharedData.put("name", "PolyglotMesh");
         sharedData.put("status", "started");
+
+        String updatedStatus;
+        String updatedLanguage;
 
         try (Context context =
                      PolyglotContextFactory.createRestrictedContext(
@@ -42,12 +46,28 @@ class JavaPythonInteropTest {
 
                     print("Python modified Java HashMap successfully!")
                     """);
+
+            Object statusValue = sharedData.get("status");
+            Object languageValue = sharedData.get("language");
+
+            updatedStatus = convertToString(statusValue);
+            updatedLanguage = convertToString(languageValue);
         }
 
-        assertEquals("modified by Python", sharedData.get("status"));
-        assertEquals("Python", sharedData.get("language"));
+        assertEquals("modified by Python", updatedStatus);
+        assertEquals("Python", updatedLanguage);
 
-        System.out.println("Java HashMap: " + sharedData);
+        System.out.println("Updated status: " + updatedStatus);
+        System.out.println("Updated language: " + updatedLanguage);
         System.out.println("JAVA-PYTHON INTEROP TEST: PASSED");
+    }
+
+    private String convertToString(Object value) {
+
+        if (value instanceof Value) {
+            return ((Value) value).asString();
+        }
+
+        return String.valueOf(value);
     }
 }
